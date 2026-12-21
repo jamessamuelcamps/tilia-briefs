@@ -22,8 +22,16 @@ export function channelKeyFor(idea, channels) {
   return key;
 }
 
-/** The channels whose brief goes out today. firstWeekOnly ones only run in the first seven days of the month. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** True on every other week from the given date; always true for a channel with no start date. */
+function isItsWeek(date, from) {
+  if (!from) return true;
+  const weeks = Math.round((Date.parse(date) - Date.parse(from)) / DAY_MS / 7);
+  return weeks >= 0 && weeks % 2 === 0;
+}
+
+/** The channels whose brief goes out today. One with no briefDay (Make) only runs by hand. */
 export function channelsBriefedOn({ weekday, date }, channels) {
-  const dayOfMonth = Number(date.slice(8, 10));
-  return Object.keys(channels).filter((k) => channels[k].briefDay === weekday && (!channels[k].firstWeekOnly || dayOfMonth <= 7));
+  return Object.keys(channels).filter((k) => channels[k].briefDay === weekday && isItsWeek(date, channels[k].everyTwoWeeksFrom));
 }

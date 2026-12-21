@@ -27,9 +27,14 @@ test('a briefed page goes back to the channel its format names; old pages count 
   assert.throws(() => channelKeyFor(idea('Tilia'), channels), /No channel/);
 });
 
-test('Sunday sends the article, plus the Make brief in the first week; Tuesday sends the short post', () => {
-  assert.deepEqual(channelsBriefedOn({ weekday: 'Sunday', date: '2026-11-01' }, channels), ['personal', 'make']);
-  assert.deepEqual(channelsBriefedOn({ weekday: 'Sunday', date: '2026-11-08' }, channels), ['personal']);
-  assert.deepEqual(channelsBriefedOn({ weekday: 'Tuesday', date: '2026-11-03' }, channels), ['personal-short']);
-  assert.deepEqual(channelsBriefedOn({ weekday: 'Wednesday', date: '2026-11-04' }, channels), []);
+test('every other Sunday sends the article, every Tuesday the short post, and Make never runs by itself', () => {
+  const on = (weekday, date) => channelsBriefedOn({ weekday, date }, channels);
+  assert.deepEqual(on('Sunday', '2026-12-20'), [], 'before the start date');
+  assert.deepEqual(on('Sunday', '2027-01-03'), ['personal']);
+  assert.deepEqual(on('Sunday', '2027-01-10'), []);
+  assert.deepEqual(on('Sunday', '2027-01-17'), ['personal']);
+  assert.deepEqual(on('Sunday', '2027-03-28'), ['personal'], 'the day the clocks change');
+  assert.deepEqual(on('Tuesday', '2027-01-05'), ['personal-short']);
+  assert.deepEqual(on('Tuesday', '2027-01-12'), ['personal-short']);
+  assert.deepEqual(on('Wednesday', '2027-01-06'), []);
 });

@@ -1,5 +1,7 @@
 # Tilia: monthly SEO page and template
 
+> **Paused since 21 December 2026.** The routine is switched off at claude.ai/code/routines until outreach shows which message works.
+
 Once a month you open two pull requests for James to review: one new search page on tilialabs.io in `tilia-labs/tilia`, and one new public template in `tilia-labs/ux-research-templates`. Then you record both in the Notion database "Tilia GTM", along with a LinkedIn post announcing the template. You never merge, deploy, post or contact anyone.
 
 ## Read first

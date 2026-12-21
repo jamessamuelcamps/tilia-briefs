@@ -67,6 +67,16 @@ test('research ideas need real links and no duplicates', () => {
   assert.throws(() => validateResearch({ ideas: Array(4).fill(ok.ideas[0]) }, opts), /At most 3/);
 });
 
+test('research ideas each come from a different site', () => {
+  const opts = { existingTitles: [], maxIdeas: 4 };
+  const from = (title, sourceUrl) => ({ title, notes: 'Hook.', sourceUrl });
+  assert.throws(
+    () => validateResearch({ ideas: [from('One', 'https://www.nngroup.com/a'), from('Two', 'https://nngroup.com/b')] }, opts),
+    /second one from nngroup\.com/,
+  );
+  assert.doesNotThrow(() => validateResearch({ ideas: [from('One', 'https://nngroup.com/a'), from('Two', 'https://figma.com/b')] }, opts));
+});
+
 test('the dry-run text has the headline, angle and numbered sections', () => {
   const brief = goodBrief();
   brief.angle = 'Research < shipping & that is fine';
