@@ -6,8 +6,8 @@ The videos are made with Remotion on the `feat/feature-videos` branch of the til
 
 | Order | Video | State | Opening problem | What it shows |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateWithAI` | refresh | You know the question, but not which method to use | Describe a goal, answer a few questions, get a brief, a method and a draft study |
-| 2 | `ImportTree` | refresh | Rebuilding your sitemap by hand | Paste an indented list and the tree is built |
+| 1 | `CreateWithAI` | ready | "Which study should I even run?" | Describe a goal, answer a few questions, get a brief, a method and a draft study. The example is a card sort for a help centre |
+| 2 | `ImportTree` | ready | "You already have a site map. Why retype it?" | Paste an indented list and the tree is built |
 | 3 | `FirstClickHeatmap` | refresh | "The button's obvious" | Where people clicked first, as a heatmap |
 | 4 | `CardSortClusters` | refresh | Everyone grouped things differently. Now what? | Clusters, and how often each pair went together |
 | 5 | `FiveSecondResults` | refresh | What people remember from your homepage | What people recalled after five seconds, and who missed the point |
