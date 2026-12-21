@@ -10,7 +10,7 @@ import { fill, read } from './lib/template.mjs';
 import { briefHeadline, toBriefText, toNotionBlocks, validateBrief, validateResearch } from './lib/brief.mjs';
 
 const BRIEF_HOUR_UK = 18;
-const MAX_RESEARCH_IDEAS = 3;
+const MAX_RESEARCH_IDEAS = 4;
 const MAX_CANDIDATES = 40;
 
 const THOUGHT_LEADERSHIP =
@@ -41,6 +41,7 @@ async function research(owner) {
   const existingTitles = (await queryIdeas(owner)).map((i) => i.title);
   const prompt = fill(await read('prompts/research.md'), {
     maxIdeas: MAX_RESEARCH_IDEAS,
+    subjects: await read('config/subjects.md'),
     sources: await read('config/sources.md'),
     existingTitles: bullets(existingTitles),
   });
@@ -70,7 +71,11 @@ async function brief(key) {
     await research(owner).catch((error) => console.warn(`Research skipped: ${error.message}`));
   }
 
-  const candidates = (await queryIdeas(owner, ['Idea'])).filter((i) => matchesChannel(i, channel)).slice(0, MAX_CANDIDATES);
+  // James's own topics first, so a long list of researched ideas can't push them out.
+  const candidates = (await queryIdeas(owner, ['Idea']))
+    .filter((i) => matchesChannel(i, channel))
+    .sort((a, b) => Number(a.source === 'Research') - Number(b.source === 'Research'))
+    .slice(0, MAX_CANDIDATES);
   if (!candidates.length) {
     const kind = channel.format ? `${channel.format} ideas` : `${owner} ideas`;
     const message = `No ${kind} left in Notion, so there's no brief for ${postDayLabel}. Add a few and I'll pick one next time.`;
@@ -92,6 +97,7 @@ async function brief(key) {
     minWords: channel.minWords,
     maxWords: channel.maxWords,
     channelRules: CHANNEL_RULES[key],
+    subjects: await read('config/subjects.md'),
     voiceGuide: await read('config/voice-guide.md'),
     tiliaContext: await read('config/tilia.md'),
     candidates: JSON.stringify(

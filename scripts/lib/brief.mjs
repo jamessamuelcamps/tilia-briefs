@@ -35,12 +35,16 @@ export function validateResearch(data, { existingTitles, maxIdeas }) {
   assert(data && Array.isArray(data.ideas), 'Expected { "ideas": [...] }');
   assert(data.ideas.length <= maxIdeas, `At most ${maxIdeas} ideas`);
   const seen = new Set(existingTitles.map((t) => t.trim().toLowerCase()));
+  const sites = new Set();
   for (const [i, idea] of data.ideas.entries()) {
     assert(isText(idea.title), `Idea ${i + 1} needs a title`);
     assert(isText(idea.notes), `Idea ${i + 1} needs notes`);
     assert(/^https:\/\/\S+$/.test(idea.sourceUrl ?? ''), `Idea ${i + 1} needs an https sourceUrl`);
     assert(!seen.has(idea.title.trim().toLowerCase()), `Idea ${i + 1} duplicates "${idea.title}"`);
     seen.add(idea.title.trim().toLowerCase());
+    const site = new URL(idea.sourceUrl).hostname.replace(/^www\./, '');
+    assert(!sites.has(site), `Idea ${i + 1} is a second one from ${site}; use a different site for each`);
+    sites.add(site);
   }
 }
 

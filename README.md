@@ -1,12 +1,12 @@
 # Tilia briefs
 
-Twice a week, at 18:00 two days before a post, an interview-style writing brief is added to that topic's page in Notion, with space under each question to write, and a comment on the page @mentions you so Notion notifies your phone and email. From there, changing the page's status in Notion gets the post sub-edited, published to the site and cut down for LinkedIn.
+At 18:00 two days before a post (an article every other week, a short post every week), an interview-style writing brief is added to that topic's page in Notion, with space under each question to write, and a comment on the page @mentions you so Notion notifies your phone and email. From there, changing the page's status in Notion gets the post sub-edited, published to the site and cut down for LinkedIn.
 
 | Brief arrives | For | Length | Topics from |
 | --- | --- | --- | --- |
-| Sunday 18:00 | Tuesday 16:00 article on your site, cut down for your LinkedIn | 250–350 words | Personal ideas with no Format or **Article**, plus up to 3 researched ideas a week |
+| Every other Sunday 18:00 | Tuesday 16:00 article on your site, cut down for your LinkedIn | 250–350 words | Personal ideas with no Format or **Article**, plus up to 4 researched ideas each time |
 | Tuesday 18:00 | Thursday 17:00 short post on your LinkedIn only | 120–200 words | Personal ideas with no Format or **Short post** |
-| First Sunday of the month, 18:00 | A free tool or template kit to build within two weeks | 150–300 words of answers | Personal ideas with Format **Make** |
+| Only when you run it by hand | A free tool or template kit to build within two weeks | 150–300 words of answers | Personal ideas with Format **Make** |
 
 A Make brief scopes the build: who it's for, the smallest useful version, where it lives. Your answers are the spec. Set it to Drafted when you've answered, and you'll be reminded to open Claude Code in the portfolio or templates repo and build from the page. There's no sub-edit for a Make page; set it to Posted once it's live.
 
@@ -15,8 +15,8 @@ Content ideas is for your personal writing only. Tilia posts are drafted separat
 ## How it works
 
 1. A GitHub Action runs on schedule ([.github/workflows/briefs.yml](.github/workflows/briefs.yml)).
-2. On Sundays, Claude searches the web for current product, UX and research debates and adds up to 3 ideas to Notion, each with a real source link.
-3. Claude picks one idea with status **Idea** and writes a brief: an angle to react to, then 3–5 sections of questions with word targets.
+2. Before each article brief, Claude searches the web for current debates on your subjects ([config/subjects.md](config/subjects.md)) and adds up to 4 ideas to Notion, each from a different site, with a real source link.
+3. Claude picks one idea with status **Idea**, your own topics first, and writes a brief: an angle to react to, then 3–5 sections of questions with word targets.
 4. The brief is appended to that idea's Notion page, its status becomes **Briefed**, its **Format** is set to the kind of brief, and a comment @mentions you.
 5. You write the post under **Finished post** on that page, then set the status to **Drafted**.
 6. A second Action checks Notion every 30 minutes from about 07:00 to 23:00 UK time, every day ([.github/workflows/watch.yml](.github/workflows/watch.yml)). For a Drafted page, Claude sub-edits the post: one overall comment on the page and comments on individual paragraphs. It never edits your text. The status becomes **Reviewed** and a comment @mentions you.
@@ -46,19 +46,20 @@ Claude runs through Claude Code with your Pro subscription, not the API. Usage i
 
 Tilia go-to-market work is drafted by Claude, not briefed, and nothing goes out without you. It lives in the **Tilia GTM** database in Notion, under Tilia Briefs.
 
-- **Every Monday at 07:00 UK** a Claude routine ([routines/tilia-weekly-gtm.md](routines/tilia-weekly-gtm.md)) reads the Tilia and templates repos and searches the web. It then adds, each at **Needs approval**:
-  - 3 LinkedIn posts for the Tilia page
-  - about 10 outreach messages to people who have publicly shown the need
-  - 3 to 5 partnership or community openings
-  - directory listings, until they're done
+- **Every Monday at 07:00 UK** a Claude routine ([routines/tilia-weekly-gtm.md](routines/tilia-weekly-gtm.md)) adds, each at **Needs approval**:
+  - a caption for the next product video, for your own LinkedIn (the queue is [config/videos.md](config/videos.md))
+  - about 10 emails to charities and the agencies that build their websites, each about one thing on their site
+  - one follow-up for each email sent a week or more ago
   - a weekly digest that @mentions you
-- **On the 2nd of each month** a second routine ([routines/tilia-monthly-seo.md](routines/tilia-monthly-seo.md)) opens two pull requests for you to review: a search page on tilialabs.io and a new public template. It also drafts a LinkedIn post about the template.
+- **Charities come from the public register.** `node scripts/charities.mjs` prints a random shortlist: incorporated, £1m to £10m income, with a website. Unincorporated ones are left out because UK cold email rules treat them like individuals.
+- **Paused:** the monthly search page and template ([routines/tilia-monthly-seo.md](routines/tilia-monthly-seo.md)), switched off in December 2026 until outreach shows which message works.
 - **What you do:**
-  - **LinkedIn posts:** edit the text under **Draft** if you like, then set the status to **Approved**. Within 30 minutes the watcher adds it to the end of the Tilia page's Buffer queue and sets it to **Scheduled**.
+  - **Video captions:** post them yourself on your own LinkedIn with the video attached, repost from the Tilia page, then set the row to **Done**. Approving one doesn't queue it.
+  - **Posts for the Tilia page:** the routine no longer drafts these, but the route still works. Set a LinkedIn post with Channel **Tilia LinkedIn** to **Approved**, and the watcher adds it to the end of the page's Buffer queue and sets it to **Scheduled**.
   - **Images on LinkedIn posts:** each draft has an **Image** section with a card spec (`card: headline`, `compare`, `mistake`, `template`, `stat` or `none`, then one `key: value` line per field; headline and template cards can show a zoomed-in screen from tilia's demo reports or tilialabs.io, and compare cards a picture of each method from its tilialabs.io page). Within 30 minutes the watcher renders it as a 1080 × 1350 card from the [Figma templates](https://www.figma.com/design/rMEzm7xJUzwNH8hRt4C7D0/Tilia-Social-Templates) and adds it under the spec. To change it, edit the lines and delete the image; to use your own, add an image below it (the last image under **Image** is the one posted). If a card can't be made, a note under **Image** says why. On approval the image is committed to [media/](media/) so Buffer has a link that doesn't expire.
-  - **Outreach and community rows:** send them yourself from your own account, then set them to **Sent**. Set anything you don't want to **Rejected**.
+  - **Outreach:** send each email yourself, then set it to **Sent**. When they reply, set it to **Done** and say what happened in **Feedback**. If they say no, or you'd rather not send it, set it to **Rejected**; they won't be contacted again.
   - **Feedback:** to steer next week, write in **Feedback** or comment on the row; the routine reads both.
-  - **Leads:** the routine can't read LinkedIn or Reddit, so if you spot someone there, add a row with Type **Outreach** and the link in **Target URL**. Monday's run drafts the message.
+  - **Leads:** if you spot an organisation yourself, add a row with Type **Outreach** and its website in **Target URL**. Monday's run drafts the email.
 - **Routines run on your Claude plan** and are listed at claude.ai/code/routines. Edit the prompt files here to change what they do.
 - **Cards** live in [cards/](cards/): the photo, fonts and example text from Figma, and the HTML in [scripts/lib/card.mjs](scripts/lib/card.mjs). `npm run cards` renders the examples to `cards/out/` to compare with Figma, and `npm run cards -- <pageId>` renders the card a page asks for. It needs Chrome or Edge (or `CHROME_PATH`); GitHub's runners have Chrome already.
 
@@ -67,9 +68,9 @@ Tilia go-to-market work is drafted by Claude, not briefed, and nothing goes out 
 | Needs approval | Claude | Drafted; waiting for you |
 | Approved | You | LinkedIn posts: queue in Buffer |
 | Scheduled | Watcher | In the Buffer queue |
-| Sent | You | You sent the message or posted the reply |
-| Done | You | Finished (a listing that's live, a merged PR) |
-| Rejected | You | Not doing it (say why in Feedback) |
+| Sent | You | You sent the email; a follow-up is drafted after a week |
+| Done | You | They replied, or the video is posted |
+| Rejected | You | Not doing it, or they said no (say why in Feedback) |
 
 ## Adding ideas
 
@@ -116,6 +117,8 @@ Local runs use your normal `claude` login.
 ## Tuning
 
 - [config/voice-guide.md](config/voice-guide.md): how posts should sound.
+- [config/subjects.md](config/subjects.md): what you write about, and how often research comes up.
+- [config/videos.md](config/videos.md): the product video queue, and which ones are ready.
 - [config/tilia.md](config/tilia.md): what briefs know about Tilia. Update it when you ship.
 - [config/sources.md](config/sources.md): where research looks first.
 - [config/channels.json](config/channels.json): days, times and word ranges, plus the LinkedIn cut length and site repo for personal posts. If you change a brief day, update the cron days in both workflows too.
